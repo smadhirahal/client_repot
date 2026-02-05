@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Wizard Pro - Blueprint Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- LIQUID GLASS DESIGN SYSTEM --- */
+        :root {
+            --text-main: #ffffff;
+            --text-sub: rgba(255, 255, 255, 0.7);
+            --accent-primary: #00f2fe;
+            --accent-secondary: #4facfe;
+            --glass-bg: rgba(18, 18, 18, 0.65);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --blob-1: #4facfe;
+            --blob-2: #00f2fe;
+            --blob-3: #ff0080;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-image: url('BG.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-main);
+            overflow: hidden;
+            flex-direction: column;
+        }
+
+        /* Blobs */
+        .liquid-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.5; animation: floatBlob 10s infinite alternate cubic-bezier(0.45, 0.05, 0.55, 0.95); }
+        .blob-1 { top: -10%; left: -10%; width: 600px; height: 600px; background: var(--blob-1); }
+        .blob-2 { bottom: -10%; right: -10%; width: 500px; height: 500px; background: var(--blob-3); animation-delay: -5s; }
+        @keyframes floatBlob { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(40px, -40px) scale(1.1); } }
+
+        /* Container */
+        .app-container {
+            width: 90%; max-width: 500px; min-height: 600px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(50px) saturate(180%);
+            -webkit-backdrop-filter: blur(50px) saturate(180%);
+            border-radius: 48px; border: 1px solid var(--glass-border);
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+            padding: 50px 40px; display: flex; flex-direction: column; text-align: center;
+            position: relative; transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+            margin-bottom: 20px;
+        }
+
+        /* Header */
+        .nav-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; height: 30px; }
+        .back-btn {
+            background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 44px; height: 44px; border-radius: 50%; font-size: 20px; color: var(--text-main);
+            cursor: pointer; transition: 0.3s; display: flex; align-items: center; justify-content: center; padding-bottom: 3px;
+        }
+        .back-btn:hover { background: rgba(255, 255, 255, 0.2); transform: scale(1.1); }
+        .progress-dots {
+            font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase;
+            color: var(--accent-secondary); background: rgba(0, 242, 254, 0.1);
+            padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(0, 242, 254, 0.2);
+        }
+
+        /* Content */
+        .content { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; animation: fadeIn 0.6s cubic-bezier(0.215, 0.61, 0.355, 1); }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); filter: blur(10px); } to { opacity: 1; transform: translateY(0); filter: blur(0); } }
+
+        /* Typography */
+        h1 {
+            font-size: 38px; font-weight: 800; margin: 0 0 12px 0; color: var(--text-main); letter-spacing: -1.5px;
+            background: linear-gradient(180deg, #fff, #dadada); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        p.subtitle { font-size: 16px; color: var(--text-sub); margin: 0 0 40px 0; line-height: 1.5; font-weight: 500; }
+
+        /* Cards & Inputs */
+        .option-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1); padding: 20px 24px; border-radius: 24px;
+            margin-bottom: 12px; cursor: pointer; transition: all 0.3s; display: flex; align-items: center;
+            justify-content: space-between; font-size: 17px; font-weight: 600; color: var(--text-main);
+        }
+        .option-card:hover { transform: scale(1.02) translateY(-2px); background: linear-gradient(145deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%); border-color: rgba(255, 255, 255, 0.3); }
+        .arrow { background: rgba(255, 255, 255, 0.1); width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: 0.3s; }
+        .option-card:hover .arrow { background: var(--accent-secondary); color: #000; }
+
+        input[type="date"], input[type="text"], textarea, select {
+            background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 22px;
+            padding: 20px; width: 100%; box-sizing: border-box; font-size: 17px; font-weight: 500;
+            color: var(--text-main); outline: none; backdrop-filter: blur(10px); margin-bottom: 20px; text-align: center;
+            color-scheme: dark;
+        }
+        input:focus, textarea:focus { background: rgba(0, 0, 0, 0.4); border-color: var(--accent-primary); }
+
+        .slider-container { padding: 20px 0 40px 0; text-align: center; }
+        .slider-value { font-size: 56px; font-weight: 800; display: block; margin-bottom: 20px; letter-spacing: -2px; color: #fff; text-shadow: 0 0 30px rgba(79, 172, 254, 0.4); }
+        input[type="range"] { -webkit-appearance: none; width: 100%; height: 8px; background: rgba(255, 255, 255, 0.1); border-radius: 10px; outline: none; }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 42px; height: 42px; border-radius: 50%; background: #fff;
+            border: 4px solid rgba(255, 255, 255, 0.5); cursor: pointer; box-shadow: 0 0 20px rgba(255, 255, 255, 0.3); transition: transform 0.2s;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+        .primary-btn {
+            background: linear-gradient(135deg, var(--accent-secondary) 0%, var(--accent-primary) 100%);
+            color: #000; border: none; padding: 22px; border-radius: 24px; font-size: 18px; font-weight: 700;
+            width: 100%; cursor: pointer; transition: all 0.3s; box-shadow: 0 10px 40px rgba(0, 242, 254, 0.3);
+            text-transform: uppercase; margin-bottom: 10px;
+        }
+        .primary-btn:hover { transform: translateY(-4px); box-shadow: 0 20px 50px rgba(0, 242, 254, 0.5); filter: brightness(1.1); }
+        
+        .secondary-btn {
+            background: transparent; border: 1px solid rgba(255,255,255,0.2); color: #fff;
+            padding: 18px; border-radius: 24px; font-size: 16px; font-weight: 600; width: 100%; cursor: pointer; transition: 0.3s;
+        }
+        .secondary-btn:hover { background: rgba(255,255,255,0.1); border-color: #fff; }
+
+        /* Report Styles */
+        .report-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 30px;
+            padding: 0;
+            text-align: left;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 20px;
+            overflow: hidden;
+            max-height: 350px;
+            overflow-y: auto;
+        }
+        .report-header {
+            background: rgba(255, 255, 255, 0.05); padding: 20px 25px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex; justify-content: flex-end; /* Date aligned right */ align-items: center;
+        }
+        .report-date { font-size: 12px; color: var(--text-sub); font-weight: 600; letter-spacing: 0.5px; }
+        .report-body { padding: 20px 25px; }
+        .report-item { display: flex; flex-direction: column; margin-bottom: 15px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 10px; }
+        .report-item:last-child { border-bottom: none; margin-bottom: 0; }
+        .report-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-sub); margin-bottom: 5px; }
+        .report-value { font-size: 16px; font-weight: 600; color: #fff; }
+        .report-card::-webkit-scrollbar { width: 6px; }
+        .report-card::-webkit-scrollbar-track { background: transparent; }
+        .report-card::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); border-radius: 10px; }
+
+        /* Copyright Footer */
+        .copyright-footer {
+            position: fixed;
+            bottom: 20px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            font-weight: 500;
+            z-index: 100;
+            width: 100%;
+        }
+        .copyright-footer a {
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 5px;
+            transition: all 0.3s ease;
+        }
+        .copyright-footer a:hover {
+            color: var(--accent-primary);
+            text-shadow: 0 0 15px rgba(0, 242, 254, 0.8);
+        }
+
+    </style>
+</head>
+
+<body>
+    <div class="liquid-bg">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+
+    <div class="app-container">
+        <div class="nav-bar">
+            <button class="back-btn" onclick="goBack()">&#8592;</button>
+            <span class="progress-dots" id="stepIndicator">START</span>
+        </div>
+
+        <div id="contentArea" class="content"></div>
+    </div>
+
+    <div class="copyright-footer">
+        &copy; Develop By <a href="https://samadhirahal.top/" target="_blank">Samadhi Rahal</a>
+    </div>
+
+    <script>
+        /* --- LOGIC TREE --- */
+        const logic = {
+            'start': {
+                title: "Select Service",
+                subtitle: "What are we working on?",
+                type: 'select',
+                options: [
+                    { label: "Video Editing", next: 'v_type' }, 
+                    { label: "Graphic Design", next: 'g_type' }, 
+                    { label: "Both (Video + Graphic)", next: 'mix_v_type' }
+                ]
+            },
+            // --- VIDEO PATH ---
+            'v_type': {
+                title: "Video Category",
+                subtitle: "What type of video is it?",
+                type: 'select',
+                options: [
+                    { label: "YouTube Video", next: 'v_sub_youtube' },
+                    { label: "Short / Reel / TikTok", next: 'v_sub_short' },
+                    { label: "Ad / Commercial", next: 'v_sub_ad' },
+                    { label: "Cinematic / Vlog", next: 'v_duration_long' },
+                    { label: "Other", isOther: true, next: 'v_duration_long' }
+                ]
+            },
+            'v_sub_youtube': {
+                title: "YouTube Genre",
+                subtitle: "What style of YouTube video?",
+                type: 'select',
+                options: [
+                    { label: "Gaming", next: 'v_duration_long' },
+                    { label: "Tech / Review", next: 'v_duration_long' },
+                    { label: "Documentary", next: 'v_duration_long' },
+                    { label: "Vlog / Lifestyle", next: 'v_duration_long' },
+                    { label: "Educational", next: 'v_duration_long' },
+                    { label: "Other", isOther: true, next: 'v_duration_long' }
+                ]
+            },
+            'v_sub_short': {
+                title: "Short Content",
+                subtitle: "What style of Reel/TikTok?",
+                type: 'select',
+                options: [
+                    { label: "Trending / Dance", next: 'v_duration_short' },
+                    { label: "Talking Head / Info", next: 'v_duration_short' },
+                    { label: "Product Showcase", next: 'v_duration_short' },
+                    { label: "Highlights / Clips", next: 'v_duration_short' },
+                    { label: "Other", isOther: true, next: 'v_duration_short' }
+                ]
+            },
+            'v_sub_ad': {
+                title: "Ad Type",
+                subtitle: "What is the goal?",
+                type: 'select',
+                options: [
+                    { label: "Social Media Ad", next: 'v_duration_short' },
+                    { label: "TV Commercial", next: 'v_duration_short' },
+                    { label: "Product Demo", next: 'v_duration_long' },
+                    { label: "Other", isOther: true, next: 'v_duration_long' }
+                ]
+            },
+            'v_duration_short': {
+                title: "Duration",
+                subtitle: "Length in Seconds",
+                type: 'slider',
+                min: 15, max: 180, step: 5, unit: ' sec', 
+                next: 'v_files'
+            },
+            'v_duration_long': {
+                title: "Duration",
+                subtitle: "Length in Minutes",
+                type: 'slider',
+                min: 1, max: 60, step: 1, unit: ' min', 
+                next: 'v_files'
+            },
+            'v_files': {
+                title: "Footage Source",
+                subtitle: "Do you have the raw files?",
+                type: 'select',
+                options: [
+                    { label: "Yes, I have raw footage", next: 'v_music' },
+                    { label: "No, use stock footage", next: 'v_music' },
+                    { label: "Mixed (Some raw, some stock)", next: 'v_music' }
+                ]
+            },
+            'v_music': {
+                title: "Audio / Music",
+                subtitle: "What about the sound?",
+                type: 'select',
+                options: [
+                    { label: "I will provide music", next: 'v_level' },
+                    { label: "You choose (No Copyright)", next: 'v_level' },
+                    { label: "Sound Effects Only", next: 'v_level' }
+                ]
+            },
+            'v_level': {
+                title: "Editing Level",
+                subtitle: "How deep should we go?",
+                type: 'select',
+                options: [
+                    { label: "Basic Cut (Trim & Join)", next: 'ref_link' },
+                    { label: "Standard (Transitions/Text)", next: 'ref_link' },
+                    { label: "Advanced (VFX/Sound Design)", next: 'ref_link' }
+                ]
+            },
+            // --- GRAPHIC PATH ---
+            'g_type': {
+                title: "Graphic Type",
+                subtitle: "What do you need designed?",
+                type: 'select',
+                options: [
+                    { label: "Social Media Post", next: 'g_sub_post' },
+                    { label: "Logo & Branding", next: 'g_details' },
+                    { label: "YouTube Thumbnail", next: 'g_details' },
+                    { label: "Poster / Print", next: 'g_details' },
+                    { label: "Other", isOther: true, next: 'g_details' }
+                ]
+            },
+            'g_sub_post': {
+                title: "Post Style",
+                subtitle: "What is the post for?",
+                type: 'select',
+                options: [
+                    { label: "Promotional / Sale", next: 'g_details' },
+                    { label: "Quote / Text", next: 'g_details' },
+                    { label: "Announcement", next: 'g_details' },
+                    { label: "Carousel (Multiple)", next: 'g_details' },
+                    { label: "Other", isOther: true, next: 'g_details' }
+                ]
+            },
+            'g_details': {
+                title: "Dimensions",
+                subtitle: "Select size preference",
+                type: 'select',
+                options: [
+                    { label: "Instagram Square (1:1)", next: 'g_content' },
+                    { label: "Story / Vertical (9:16)", next: 'g_content' },
+                    { label: "YouTube / Landscape (16:9)", next: 'g_content' },
+                    { label: "Custom / Not Sure", isOther: true, next: 'g_content' }
+                ]
+            },
+            'g_content': {
+                title: "Content / Assets",
+                subtitle: "Do you have the materials?",
+                type: 'select',
+                options: [
+                    { label: "Yes, I have text & photos", next: 'g_font' },
+                    { label: "I have text, need photos", next: 'g_font' },
+                    { label: "No, create from scratch", next: 'g_font' }
+                ]
+            },
+            'g_font': {
+                title: "Font Style",
+                subtitle: "Typography preference?",
+                type: 'select',
+                options: [
+                    { label: "Modern & Minimal", next: 'ref_link' },
+                    { label: "Bold & Impactful", next: 'ref_link' },
+                    { label: "Elegant / Script", next: 'ref_link' },
+                    { label: "Other", isOther: true, next: 'ref_link' }
+                ]
+            },
+            // --- BOTH PATH ---
+            'mix_v_type': {
+                title: "Video Style",
+                subtitle: "Select video category",
+                type: 'select',
+                options: [
+                    { label: "Long Form (YouTube)", next: 'mix_v_level' },
+                    { label: "Short Form (Reels)", next: 'mix_v_level' },
+                    { label: "Ad / Promo", next: 'mix_v_level' }
+                ]
+            },
+            'mix_v_level': {
+                title: "Editing Level",
+                subtitle: "Depth of video editing?",
+                type: 'select',
+                options: [
+                    { label: "Basic Edits", next: 'mix_g_type' },
+                    { label: "High-End Production", next: 'mix_g_type' }
+                ]
+            },
+            'mix_g_type': {
+                title: "Graphic Needs",
+                subtitle: "What graphics needed?",
+                type: 'select',
+                options: [
+                    { label: "Thumbnails", next: 'mix_branding' },
+                    { label: "Social Posts", next: 'mix_branding' },
+                    { label: "Full Branding", next: 'mix_branding' }
+                ]
+            },
+            'mix_branding': {
+                title: "Consistency",
+                subtitle: "Should they match style?",
+                type: 'select',
+                options: [
+                    { label: "Yes, strict brand match", next: 'mix_priority' },
+                    { label: "No, different styles", next: 'mix_priority' }
+                ]
+            },
+            'mix_priority': {
+                title: "Priority",
+                subtitle: "Which is urgent?",
+                type: 'select',
+                options: [
+                    { label: "Video First", next: 'ref_link' },
+                    { label: "Graphic First", next: 'ref_link' },
+                    { label: "Both Equal", next: 'ref_link' }
+                ]
+            },
+            // --- COMMON STEPS ---
+            'ref_link': {
+                title: "Style Reference",
+                subtitle: "Paste a link to a style you like (Optional)",
+                type: 'input',
+                placeholder: "e.g. Instagram link, YouTube video URL...",
+                next: 'deadline'
+            },
+            'deadline': {
+                title: "Deadline",
+                subtitle: "When do you need this?",
+                type: 'date',
+                next: 'urgent'
+            },
+            'urgent': {
+                title: "Urgency",
+                subtitle: "Is this a rush order?",
+                type: 'select',
+                options: [
+                    { label: "Normal Timeline", next: 'portfolio' },
+                    { label: "URGENT (Rush Order)", next: 'portfolio' }
+                ]
+            },
+            'portfolio': {
+                title: "Portfolio Rights",
+                subtitle: "Can I show this in my portfolio?",
+                type: 'select',
+                options: [
+                    { label: "Yes, you can show it", next: 'final_note' },
+                    { label: "No, keep it private", next: 'final_note' }
+                ]
+            },
+            'final_note': {
+                title: "Anything Else?",
+                subtitle: "Add any special instructions (Optional)",
+                type: 'note', 
+                next: 'finish'
+            }
+        };
+
+        /* --- ENGINE --- */
+        let historyStack = [];
+        let currentStep = 'start';
+        let answers = {};
+        const contentDiv = document.getElementById('contentArea');
+        const backBtn = document.querySelector('.back-btn');
+        const stepInd = document.getElementById('stepIndicator');
+
+        function render() {
+            backBtn.style.opacity = historyStack.length > 0 ? '1' : '0';
+            backBtn.style.pointerEvents = historyStack.length > 0 ? 'auto' : 'none';
+            stepInd.innerText = currentStep === 'start' ? 'START' : `STEP ${historyStack.length + 1}`;
+
+            if (currentStep === 'finish') {
+                showSummary();
+                return;
+            }
+
+            const data = logic[currentStep];
+            const safeTitle = data.title.replace(/'/g, "\\'");
+
+            let html = `<h1>${data.title}</h1><p class="subtitle">${data.subtitle}</p>`;
+
+            if (data.type === 'select') {
+                data.options.forEach(opt => {
+                    const safeLabel = opt.label.replace(/'/g, "\\'");
+                    if (opt.isOther) {
+                        html += `<div class="option-card" onclick="showOtherInput('${safeTitle}', '${opt.next}')">
+                                    ${opt.label} <span class="arrow">+</span>
+                                 </div>`;
+                    } else {
+                        html += `<div class="option-card" onclick="next('${safeTitle}', '${safeLabel}', '${opt.next}')">
+                                    ${opt.label} <span class="arrow">&#8250;</span>
+                                 </div>`;
+                    }
+                });
+                html += `<div id="otherInputContainer" style="display:none; animation: fadeIn 0.3s;">
+                            <textarea id="otherInput" rows="2" placeholder="Please specify..."></textarea>
+                            <button class="primary-btn" onclick="nextOther('${safeTitle}')">Continue</button>
+                         </div>`;
+            } else if (data.type === 'slider') {
+                html += `<div class="slider-container">
+                            <span class="slider-value" id="sliderVal">${data.min}${data.unit}</span>
+                            <input type="range" min="${data.min}" max="${data.max}" step="${data.step}" value="${data.min}" 
+                                   oninput="document.getElementById('sliderVal').innerText = this.value + '${data.unit}'" 
+                                   id="userInput">
+                         </div>`;
+                html += `<button class="primary-btn" onclick="nextInput('${safeTitle}', '${data.next}')">Continue</button>`;
+            } else if (data.type === 'date') {
+                html += `<input type="date" id="userInput">`;
+                html += `<button class="primary-btn" onclick="nextInput('${safeTitle}', '${data.next}')">Confirm Date</button>`;
+            } else if (data.type === 'input') {
+                html += `<textarea id="userInput" rows="2" placeholder="${data.placeholder || 'Type here...'}"></textarea>`;
+                html += `<button class="primary-btn" onclick="nextInput('${safeTitle}', '${data.next}', true)">Continue</button>`; 
+            } else if (data.type === 'note') {
+                html += `<textarea id="userInput" rows="4" placeholder="Type specific requirements here (or skip)..."></textarea>`;
+                html += `<button class="primary-btn" onclick="nextInput('${safeTitle}', '${data.next}', true)">Submit</button>`;
+                html += `<button class="secondary-btn" onclick="next('${safeTitle}', 'Skipped', '${data.next}')" style="margin-top:10px;">Skip This Step</button>`;
+            }
+
+            contentDiv.innerHTML = html;
+        }
+
+        function next(q, a, nextStep) {
+            historyStack.push(currentStep);
+            answers[q] = a;
+            currentStep = nextStep;
+            render();
+        }
+
+        function nextInput(q, nextStep, allowEmpty = false) {
+            const el = document.getElementById('userInput');
+            let val = el.value.trim();
+            if (allowEmpty && val === "") val = "Not Provided";
+            else if (!val) return alert("Please fill this out.");
+            const unit = logic[currentStep].unit || '';
+            const final = logic[currentStep].type === 'slider' ? val + unit : val;
+            historyStack.push(currentStep);
+            answers[q] = final;
+            currentStep = nextStep;
+            render();
+        }
+
+        let currentOtherNext = ''; 
+        function showOtherInput(title, nextStep) {
+            const cards = document.querySelectorAll('.option-card');
+            cards.forEach(c => c.style.display = 'none');
+            document.getElementById('otherInputContainer').style.display = 'block';
+            document.querySelector('h1').innerText = "Please Specify";
+            document.querySelector('.subtitle').innerText = "Type your specific requirement below.";
+            currentOtherNext = nextStep;
+        }
+
+        function nextOther(q) {
+            const val = document.getElementById('otherInput').value;
+            if(!val) return alert("Please type something.");
+            historyStack.push(currentStep);
+            answers[q] = "Other: " + val;
+            currentStep = currentOtherNext;
+            render();
+        }
+
+        function goBack() {
+            if (historyStack.length === 0) return;
+            currentStep = historyStack.pop();
+            render();
+        }
+
+        /* --- THE ADVANCED REPORT LOGIC --- */
+        function showSummary() {
+            const date = new Date().toLocaleDateString();
+            
+            // Build Visual HTML Report (NO ID)
+            let reportHTML = `
+                <div class="report-card">
+                    <div class="report-header">
+                        <span class="report-date">${date}</span>
+                    </div>
+                    <div class="report-body">
+            `;
+
+            // Build Copy Text (NO ID)
+            let copyText = `🚀 *PROJECT BLUEPRINT*\n📅 Date: ${date}\n----------------------------------\n\n`;
+
+            historyStack.forEach(stepID => {
+                if (logic[stepID]) {
+                    const key = logic[stepID].title;
+                    if (answers[key]) {
+                        // Visual
+                        reportHTML += `
+                            <div class="report-item">
+                                <span class="report-label">${key}</span>
+                                <span class="report-value">${answers[key]}</span>
+                            </div>
+                        `;
+                        // Text Copy
+                        copyText += `*${key}:*\n${answers[key]}\n\n`;
+                    }
+                }
+            });
+
+            reportHTML += `</div></div>`; // Close card
+
+            contentDiv.innerHTML = `
+                <h1>Blueprint Ready</h1>
+                <p class="subtitle">Your professional project brief.</p>
+                
+                ${reportHTML}
+                
+                <textarea id="finalText" style="display:none">${copyText}</textarea>
+                <button class="primary-btn" onclick="copyToClipboard(this)">Copy Blueprint</button>
+                <button class="secondary-btn" onclick="location.reload()" style="margin-top:10px;">New Project</button>
+            `;
+            backBtn.style.opacity = '0';
+            backBtn.style.pointerEvents = 'none';
+        }
+
+        function copyToClipboard(btn) {
+            const copyText = document.getElementById("finalText");
+            navigator.clipboard.writeText(copyText.value).then(() => {
+                const originalText = btn.innerText;
+                btn.innerText = "Copied!";
+                setTimeout(() => { btn.innerText = originalText; }, 2000);
+            });
+        }
+
+        render();
+    </script>
+</body>
+</html>
